@@ -1,0 +1,22 @@
+{
+  "entry": "client/dist/index.html",
+  "managedCronJobs": [
+    {
+      "action": "refreshSnapshot",
+      "args": {},
+      "id": "shamz-terminal-refresh",
+      "kind": "space_action",
+      "schedule_key": "interval@5m",
+      "slug": "shamz-terminal"
+    }
+  ],
+  "name": "$shamz Terminal",
+  "platformVersion": 31,
+  "runtime": "typescript",
+  "slug": "shamz-terminal",
+  "targets": [
+    "mobile",
+    "desktop",
+    "widget"
+  ]
+}
