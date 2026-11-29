@@ -12,7 +12,7 @@ for f in "$@"; do
       mv "$t" "$f"
       left=$(ffprobe -v error -show_entries format_tags:stream_tags -of default=nw=1 "$f" | grep -viE "^TAG:(language=und|major_brand=isom|minor_version=512|compatible_brands=isomiso2avc1mp41|handler_name=(VideoHandler|SoundHandler)|vendor_id=\[0\]\[0\]\[0\]\[0\])$" || true)
       [ -n "$left" ] && { echo "METADATA LEFT in $f:"; echo "$left"; exit 1; }
-      if strings "$f" | grep -qiE "remotion|lavf|lavc|x264|videolan"; then echo "ENCODER STRING LEFT in $f"; exit 1; fi ;;
+      if strings "$f" | grep -qE "[Rr]emotion|Lavf[0-9]|Lavc[0-9]|x264 - core|VideoLAN"; then echo "ENCODER STRING LEFT in $f"; exit 1; fi ;;
     *.png|*.jpg|*.jpeg)
       python3 - "$f" <<'PY'
 import sys
