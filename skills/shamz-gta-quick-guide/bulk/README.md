@@ -19,6 +19,9 @@ The production setup for the owner's GTA 6 series (videos #2-#18): one shared Re
   and `shamz888` first, pinned comment, captions for YouTube Shorts, TikTok and Instagram), **#shamz always**, **never any
   sources in descriptions** (sources live in the script's `[SRC]` lines).
 - **Matching file names**: deliver `gta6-<slug>.mp4`, `gta6-<slug>.md` (upload pack) and `gta6-<slug>.png` (thumbnail).
+- **Metadata scrubbed**: run `bash tools/clean_meta.sh <mp4> <png>` on every delivered video and thumbnail before sending.
+  It strips container tags (tool, encoder, comment, dates), the x264 settings note and the audio encoder tag, and fails if
+  anything is left.
 - **QC every video by eye** on a 1 fps board before sending; fix first.
 
 ## Setup (once)
@@ -49,7 +52,8 @@ is about 12 images a day). Voice: the owner's sample at `assets/voice/shamz_voic
 6. Read every board: no empty beats over ~2 s, cards big enough to fill a plain background, nothing over faces,
    nothing in the bottom ~300 px except the CTA pills, counters moving when their line starts, hands and eyes right in
    the first frame and the cover. Fix the spec and rebuild.
-7. Write `upload.md` (rules above), copy to `deliverables/gta-NN-<slug>/gta6-<slug>.{mp4,md,png}`, log outfits and
+7. Write `upload.md` (rules above), copy to `deliverables/gta-NN-<slug>/gta6-<slug>.{mp4,md,png}`, scrub metadata with
+   `bash tools/clean_meta.sh` (mp4 and png), log outfits and
    music, commit, and send the owner all six.
 
 ---
