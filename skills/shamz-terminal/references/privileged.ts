@@ -229,6 +229,53 @@ function humanElapsed(etime: string): string {
   return "<1m";
 }
 
+// The project a working process belongs to is not always its cwd: jobs
+// routinely run from a subfolder of the project (the SEA SIGNS tracking
+// pass runs inside auto-pan/, while STATE.md and the meaningful project
+// name live one level up in sea-signs-mv-v1/). Walk up from the cwd to
+// the nearest ancestor that holds a STATE.md and treat that as the
+// project dir; fall back to the cwd itself.
+async function findProjectDir(startDir: string): Promise<string> {
+  const wsRoot = path.join(HOME, "workspace");
+  let dir = startDir;
+  for (let i = 0; i < 4; i += 1) {
+    try {
+      await fs.access(path.join(dir, "STATE.md"));
+      return dir;
+    } catch {
+      // No STATE.md here; try the parent.
+    }
+    const parent = path.dirname(dir);
+    if (parent === dir || parent === wsRoot || !parent.startsWith(wsRoot)) {
+      break;
+    }
+    dir = parent;
+  }
+  return startDir;
+}
+
+// Short human description of what a worker process is doing, from its
+// command line: the script it runs plus the media file it is working on
+// (--src value, or the last media-looking argument). Raw command lines
+// run to thousands of characters (filter graphs, JSON segment specs), so
+// only these pieces are ever surfaced.
+function workDetail(args: string): string {
+  const tokens = args.split(/\s+/).filter(Boolean);
+  const script = tokens.find((t) => /\.(py|ts|js|mjs)$/i.test(t));
+  const srcIdx = tokens.indexOf("--src");
+  const srcTok =
+    (srcIdx >= 0 ? tokens[srcIdx + 1] : undefined) ??
+    [...tokens]
+      .reverse()
+      .find((t) => /\.(mp4|mov|mkv|wav|mp3|m4a)$/i.test(t));
+  const bits: string[] = [];
+  if (script) bits.push(path.basename(script));
+  if (srcTok && path.basename(srcTok) !== (script ? path.basename(script) : "")) {
+    bits.push(path.basename(srcTok));
+  }
+  return bits.join(" — ");
+}
+
 async function stateSummary(dir: string): Promise<string> {
   try {
     const content = await fs.readFile(path.join(dir, "STATE.md"), "utf8");
@@ -511,17 +558,56 @@ async function probeMachine(): Promise<ProbeResult> {
 
   const activities: ProbeActivity[] = [];
 
-  // Active renders: ffmpeg processes, or python/bun scripts under ~/workspace.
-  const renderRows = psRows
-    .filter((r) => {
-      const base = path.basename(r.args.split(/\s+/)[0] ?? "");
-      if (base === "ffmpeg") return true;
-      return (
-        (base.startsWith("python") || base === "bun" || base === "node") &&
-        r.args.includes(`${HOME}/workspace/`)
-      );
-    })
-    .slice(0, 3);
+  // Active work: ffmpeg encodes, plus any other worker the machine is
+  // actually running for a production project.
+  //
+  // The old test — python/bun/node AND the command line containing an
+  // absolute ~/workspace path — missed the real jobs. Production scripts
+  // are launched from inside their project folder with RELATIVE paths
+  // (".venv/bin/python auto_pan_v2.py --src ../cuts/.../c09.mp4"), so the
+  // args never mention ~/workspace at all and the terminal reported
+  // MACHINE IDLE while the job burned 122% CPU (the exact complaint
+  // behind this fix: "last active job is 12 mins ago"). The reliable
+  // signal is the process's working directory, so resolve /proc/<pid>/cwd
+  // FIRST and decide from that.
+  const wsPrefix = path.join(HOME, "workspace") + path.sep;
+  const renderCandidates: { row: PsRow; cwd: string }[] = [];
+  for (const r of psRows) {
+    // Never mistake the platform's own runtime for production work.
+    if (
+      r.args.includes("worker.js") ||
+      r.args.includes("/opt/hatch") ||
+      r.args.includes("hatch daemon")
+    ) {
+      continue;
+    }
+    const base = path.basename(r.args.split(/\s+/)[0] ?? "");
+    let cwd = "";
+    try {
+      cwd = await fs.readlink(`/proc/${r.pid}/cwd`);
+    } catch {
+      cwd = "";
+    }
+    const inWorkspace = cwd.startsWith(wsPrefix);
+    // The artifact's own build tree is not a production project.
+    if (inWorkspace && cwd.includes(`${path.sep}ts-spaces${path.sep}`)) {
+      continue;
+    }
+    const argsInWorkspace = r.args.includes(wsPrefix);
+    const isRuntime =
+      base.startsWith("python") || base === "bun" || base === "node";
+    const isShell = ["bash", "sh", "zsh", "sleep", "grep", "ps"].includes(base);
+    if (base === "ffmpeg") {
+      renderCandidates.push({ row: r, cwd });
+    } else if (isRuntime && (inWorkspace || argsInWorkspace)) {
+      renderCandidates.push({ row: r, cwd });
+    } else if (!isShell && inWorkspace && r.cpu >= 2) {
+      // Any other busy tool (a venv binary like whisper, an encoder
+      // helper, ...) working inside a production folder counts too.
+      renderCandidates.push({ row: r, cwd });
+    }
+  }
+  const renderRows = renderCandidates.slice(0, 3);
 
   const renders: {
     title: string;
@@ -530,35 +616,35 @@ async function probeMachine(): Promise<ProbeResult> {
     elapsedText: string;
     projectDir: string;
   }[] = [];
-  for (const r of renderRows) {
-    let projectDir = "";
-    try {
-      projectDir = await fs.readlink(`/proc/${r.pid}/cwd`);
-    } catch {
-      projectDir = "";
-    }
-    if (!projectDir) {
+  for (const { row: r, cwd } of renderRows) {
+    let workDir = cwd;
+    if (!workDir) {
       const script = r.args
         .split(/\s+/)
         .find((t) => t.startsWith(`${HOME}/`) && /\.(py|ts|js|mjs)$/i.test(t));
-      if (script) projectDir = path.dirname(script);
+      if (script) workDir = path.dirname(script);
     }
+    // Project context (name + STATE.md) may live in an ancestor folder.
+    const projectDir = workDir ? await findProjectDir(workDir) : "";
     const lane = projectDir ? laneForPath(projectDir) : "Machine";
     const title = projectDir
       ? cut(humanize(path.basename(projectDir)) || processLabel(r.args), 160)
       : cut(processLabel(r.args), 160);
     const summary = projectDir ? await stateSummary(projectDir) : "";
-    const detail = summary || cut(processLabel(r.args), 300);
+    const work = workDetail(r.args);
+    const detail =
+      [summary, work].filter(Boolean).join(" · ") ||
+      cut(processLabel(r.args), 300);
     const elapsedText = humanElapsed(r.etime);
     renders.push({ title, lane, detail, elapsedText, projectDir });
     activities.push({
-      dedupeKey: `rendering:${projectDir || `pid-${r.pid}`}`,
+      dedupeKey: `rendering:${workDir || `pid-${r.pid}`}`,
       kind: "rendering",
       lane,
       title,
       detail: cut(detail, 600),
       status: "live",
-      sourcePath: projectDir || null,
+      sourcePath: workDir || null,
       sizeBytes: null,
       eventAt: now,
       media: null,
