@@ -53,6 +53,7 @@ Then start your agent from that folder and send all the VODs from one match.
 - Players own the climaxes; the narrator goes silent inside scenes.
 - Any reconstruction must be labelled on screen.
 - Narration and live chat never overlap.
+- No WASTED or death screens ever, with a 2-second safety margin around any death; audio stays in sync with the picture; a changed file is always sent under a fresh name.
 
 ## Licences
 
