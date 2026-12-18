@@ -77,4 +77,13 @@ Every change landed through a pull request, and every pull request was attacked 
 - Found a vulnerability in git-bouncer itself? Please report it privately: [SECURITY.md](SECURITY.md)
 - Releases are staged from CI with npm provenance and only go public after the maintainer approves them with 2FA: [RELEASING.md](RELEASING.md)
 
-Licensed under [Apache-2.0](LICENSE).
+Licensed under [MIT](LICENSE), Copyright (c) 2026 $shamz.
+
+---
+
+## Support $shamz
+
+Want to support? Buy and hodl $SHAMZ — contract address: `MCWHtuSiPHvMkLL8sJWJthsafJk8EEyCUQEHJXbpxBA`
+https://pump.fun/coin/MCWHtuSiPHvMkLL8sJWJthsafJk8EEyCUQEHJXbpxBA
+
+Hold the Bullish Clouds NFTs — utility gets built into them once they mint out. Rock one as your PFP to show love. Come join the cult: https://print.world/app/pre-order?collectionId=9fe5fc96-0a44-48da-a604-389a8245cb4d
