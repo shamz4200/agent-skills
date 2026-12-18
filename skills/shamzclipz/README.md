@@ -47,9 +47,10 @@ This is the Shamz caption standard, and ShamzClipz never breaks it:
 
 ShamzClipz finds moments with its finder engine. Install the engine once before your first run:
 
+Install the ShamzClipz finder engine locally first. Inside its folder, create a Python virtual
+environment and install its requirements:
+
 ```bash
-git clone https://github.com/iamajmeena/neonclipping
-cd neonclipping
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
