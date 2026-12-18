@@ -1,0 +1,47 @@
+version: 2
+updates:
+  # git-bouncer has zero runtime dependencies, but this keeps any dev tooling honest if added.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Wait a week before adopting a brand-new release. Hijacked package versions are usually
+    # caught and pulled within days, so a cooldown keeps them from landing here automatically.
+    cooldown:
+      default-days: 7
+    labels: [dependencies]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    labels: [dependencies]
+    groups:
+      # One PR for every action, so steps that must share a version (CodeQL init/analyze/upload-sarif) move together.
+      github-actions:
+        patterns: ["*"]
+
+  # The sandbox image's base is pinned by digest; this proposes digest updates (after the same cooldown).
+  # Not a new major version of Node: the image stays on the long-term-support line, changed by hand.
+  - package-ecosystem: docker
+    directory: /sandbox
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    labels: [dependencies]
+    ignore:
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+
+  # The Codespaces sandbox config: its image and features are pinned by digest too. A change here also
+  # needs DEVCONTAINER_SHA256 in src/runtimes/codespace.js updated (a unit test says so).
+  - package-ecosystem: devcontainers
+    directory: /.devcontainer/sandbox
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    labels: [dependencies]
