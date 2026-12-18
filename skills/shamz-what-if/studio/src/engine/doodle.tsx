@@ -190,7 +190,7 @@ export const Thought: React.FC<{ x: number; y: number; hx: number; hy: number; t
       <g transform={`translate(${x} ${y}) scale(${sc})`}>
         {Array.from({ length: bumps }).map((_, i) => { const a = (i / bumps) * Math.PI * 2; return <ellipse key={i} cx={Math.cos(a) * w * 0.44} cy={Math.sin(a) * h * 0.42} rx={w * 0.17} ry={h * 0.3} fill={col} stroke={INK} strokeWidth={4} />; })}
         <ellipse cx={0} cy={0} rx={w * 0.48} ry={h * 0.44} fill={col} />
-        {lines.map((l, i) => <text key={i} x={0} y={(i - (lines.length - 1) / 2) * size * 1.1 + size * 0.35} textAnchor="middle" fontFamily="Kalam" fontSize={whisper ? size * 0.8 : size} fill={INK} fontStyle={whisper ? 'italic' : 'normal'}>{l}</text>)}
+        {lines.map((l, i) => <text key={i} x={0} y={(i - (lines.length - 1) / 2) * size * 1.1 + size * 0.35} textAnchor="middle" fontFamily="'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive" fontSize={whisper ? size * 0.8 : size} fill={INK} fontStyle={whisper ? 'italic' : 'normal'}>{l}</text>)}
       </g>
     </g>
   );

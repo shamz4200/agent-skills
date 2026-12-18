@@ -2,16 +2,11 @@
 // Everything is SVG drawn by code, 1920x1080 at 30 fps.
 import React from 'react';
 import { AbsoluteFill, Img, interpolate, Easing, staticFile, random, delayRender, continueRender } from 'remotion';
-import { loadFont } from '@remotion/fonts';
 
-loadFont({ family: 'Inter', url: staticFile('fonts/inter-latin-700-normal.woff2'), weight: '700' });
-loadFont({ family: 'Inter', url: staticFile('fonts/inter-latin-800-normal.woff2'), weight: '800' });
-loadFont({ family: 'Inter', url: staticFile('fonts/inter-latin-900-normal.woff2'), weight: '900' });
-loadFont({ family: 'JBMono', url: staticFile('fonts/jetbrains-mono-latin-500-normal.woff2'), weight: '500' });
-loadFont({ family: 'JBMono', url: staticFile('fonts/jetbrains-mono-latin-700-normal.woff2'), weight: '700' });
 
 export const W = 1920, H = 1080, FPS = 30;
-export const SANS = 'Inter, sans-serif', MONO = 'JBMono, monospace';
+// $shamz system font stacks: no bundled or third-party fonts.
+export const SANS = "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif", MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace";
 export const G = {
   wall: '#1a2452', wall2: '#0e1534', floor: '#0b1028', line: '#8ea2e6', lineDim: '#4a5ca8', fill: '#121a3d',
   win: '#24388c', moon: '#eef2ff', warm: '#ffc96b', warmWall: '#5a4033', yellow: '#FFC54D', red: '#FF5D5D',

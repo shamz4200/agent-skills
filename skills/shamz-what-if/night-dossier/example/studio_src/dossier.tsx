@@ -2,19 +2,14 @@
 // (type-on text cards, name tags, location tags, stamps, counters). Everything is SVG drawn in code.
 import React, { createContext, useContext } from 'react';
 import { AbsoluteFill, interpolate, useCurrentFrame, Easing } from 'remotion';
-import { loadFont } from '@remotion/fonts';
-import { staticFile } from 'remotion';
 
-// Fonts are loaded from public/fonts (the render browser cannot reach Google Fonts through the sandbox proxy).
-loadFont({ family: 'Caveat', url: staticFile('fonts/caveat-700.woff2'), weight: '700' });
-loadFont({ family: 'Kalam', url: staticFile('fonts/kalam-400.woff2'), weight: '400' });
-loadFont({ family: 'Kalam', url: staticFile('fonts/kalam-700.woff2'), weight: '700' });
+// $shamz system font stacks: no bundled or third-party fonts.
 
 export const W = 1920;
 export const H = 1080;
 export const INK = '#15121c';
-export const HAND = 'Caveat';
-export const LABEL = 'Kalam';
+export const HAND = "'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive";
+export const LABEL = "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
 export const C = {
   navy: '#141a33', night: '#0b0f22', felt: '#1f4a36', feltD: '#173a2a', wood: '#5a3a26', woodD: '#3c2618',
   cream: '#f1e6cc', paper: '#f4ecd8', gold: '#e2b441', green: '#55d66b', greenD: '#1f7a3a', red: '#d8433b',

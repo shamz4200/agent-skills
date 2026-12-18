@@ -39,7 +39,7 @@ RUN set -eu; \
 FROM docker.io/library/node:24-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4
 LABEL org.opencontainers.image.title="git-bouncer sandbox" \
       org.opencontainers.image.source="https://github.com/shamz4200/agent-skills" \
-      org.opencontainers.image.licenses="Apache-2.0" \
+      org.opencontainers.image.licenses="MIT" \
       dev.git-bouncer.sandbox="1"
 # `apt-get upgrade` matters: the base image is pinned by digest, so without it the packages in the base
 # (the C library, zlib, zstd, OpenSSL...) would stay as they were on the day of that digest. With it, every

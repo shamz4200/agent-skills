@@ -6,9 +6,9 @@ import {AbsoluteFill, Audio, Easing, Img, interpolate, spring, staticFile, useCu
 export type W = {w: string; s: number; e: number; p?: string};
 export const C = {red: '#ff2e4d', mag: '#ff3fa4', cyan: '#19e3ff', teal: '#14d6a0', gold: '#ffc83d', ink: '#0b0d14', white: '#ffffff', purple: '#a66bff'};
 const FPS = 30;
-const FONT = `@font-face{font-family:Anton;src:url(${staticFile('anton.woff2')})}
-@font-face{font-family:Barlow;font-weight:700;src:url(${staticFile('barlow700.woff2')})}
-@font-face{font-family:Barlow;font-weight:800;src:url(${staticFile('barlow800.woff2')})}`;
+// $shamz system font stacks: no bundled or third-party fonts.
+const DISPLAY = "Impact, 'Arial Narrow Bold', 'Franklin Gothic Medium', system-ui, sans-serif";
+const BODY = "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
 const ease = Easing.bezier(0.2, 0.9, 0.25, 1);
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
@@ -73,7 +73,7 @@ const Chip: React.FC<{img?: string}> = ({img}) => {
     <div style={{position: 'absolute', left: 48, top: 72, display: 'flex', alignItems: 'center', gap: 14, padding: '12px 22px 12px 12px', background: 'rgba(10,12,20,0.78)', borderRadius: 40, border: '2px solid rgba(255,255,255,0.18)'}}>
       {img ? <Img src={src(ep, img)} style={{width: 54, height: 54, borderRadius: 27, objectFit: 'cover', objectPosition: '50% 18%', border: `3px solid ${C.gold}`}} />
         : <div style={{width: 54, height: 54, borderRadius: 27, background: C.gold}} />}
-      <span style={{fontFamily: 'Barlow', fontWeight: 800, fontSize: 34, color: '#fff', letterSpacing: 1}}>@shamz888</span>
+      <span style={{fontFamily: BODY, fontWeight: 800, fontSize: 34, color: '#fff', letterSpacing: 1}}>@shamz888</span>
     </div>
   );
 };
@@ -93,7 +93,7 @@ const Captions: React.FC<{y: number}> = ({y}) => {
     <div style={{position: 'absolute', left: 60, right: 60, top: y, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '6px 18px', transform: `scale(${0.85 + 0.15 * s})`, opacity: s}}>
       {g.map((i) => {
         const hl = ep.hl[norm(ep.words[i].w)]; const on = f >= T(i) - 1;
-        return <span key={i} style={{fontFamily: 'Anton', fontSize: 104, lineHeight: 1.12, color: hl && on ? C.ink : '#fff', padding: hl ? '0 16px' : 0, background: hl && on ? hl : 'transparent', borderRadius: 10, opacity: on ? 1 : 0.55,
+        return <span key={i} style={{fontFamily: DISPLAY, fontSize: 104, lineHeight: 1.12, color: hl && on ? C.ink : '#fff', padding: hl ? '0 16px' : 0, background: hl && on ? hl : 'transparent', borderRadius: 10, opacity: on ? 1 : 0.55,
           textShadow: hl && on ? 'none' : '0 6px 0 rgba(0,0,0,0.85), 0 0 24px rgba(0,0,0,0.8)', WebkitTextStroke: hl && on ? undefined : '3px #000', paintOrder: 'stroke fill'}}>{ep.words[i].w.toUpperCase()}</span>;
       })}
     </div>
@@ -102,9 +102,9 @@ const Captions: React.FC<{y: number}> = ({y}) => {
 const Card: React.FC<{children: React.ReactNode; style?: React.CSSProperties}> = ({children, style}) => (
   <div style={{background: 'rgba(14,16,26,0.92)', borderRadius: 34, border: '2px solid rgba(255,255,255,0.12)', boxShadow: '0 30px 80px rgba(0,0,0,0.6)', ...style}}>{children}</div>
 );
-const label: React.CSSProperties = {fontFamily: 'Barlow', fontWeight: 800, letterSpacing: 6, color: 'rgba(255,255,255,0.7)', fontSize: 30};
+const label: React.CSSProperties = {fontFamily: BODY, fontWeight: 800, letterSpacing: 6, color: 'rgba(255,255,255,0.7)', fontSize: 30};
 const Stamp: React.FC<{text: string; color: string; s: number; rot?: number; size?: number}> = ({text, color, s, rot = -8, size = 44}) => (
-  <div style={{transform: `scale(${s}) rotate(${rot}deg)`, opacity: Math.min(1, s), border: `5px solid ${color}`, color, borderRadius: 10, padding: '4px 14px', fontFamily: 'Anton', fontSize: size, letterSpacing: 2, whiteSpace: 'nowrap'}}>{text}</div>
+  <div style={{transform: `scale(${s}) rotate(${rot}deg)`, opacity: Math.min(1, s), border: `5px solid ${color}`, color, borderRadius: 10, padding: '4px 14px', fontFamily: DISPLAY, fontSize: size, letterSpacing: 2, whiteSpace: 'nowrap'}}>{text}</div>
 );
 // rich text: "{r:$0}" -> coloured span
 const Rich: React.FC<{t: string}> = ({t}) => <>{t.split(/(\{[a-z]+:[^}]*\})/).map((p, i) => {
@@ -120,12 +120,12 @@ const O: Record<string, React.FC<{o: Ov}>> = {
       <div style={{position: 'absolute', left: 90, right: 90, top: o.top ?? 1000, transform: `translateY(${(1 - s) * 900}px)`}}>
         <Card style={{padding: 30}}>
           <div style={{display: 'flex', alignItems: 'center', gap: 20}}>
-            <div style={{width: 72, height: 72, borderRadius: 18, background: o.iconBg ?? C.teal, display: 'grid', placeItems: 'center', fontFamily: 'Anton', fontSize: 44, color: C.ink}}>{o.icon ?? '$'}</div>
-            <div><div style={{fontFamily: 'Barlow', fontWeight: 800, fontSize: 36, color: '#fff'}}>{o.app}</div>
-              <div style={{fontFamily: 'Barlow', fontWeight: 700, fontSize: 28, color: 'rgba(255,255,255,0.6)'}}>now</div></div>
+            <div style={{width: 72, height: 72, borderRadius: 18, background: o.iconBg ?? C.teal, display: 'grid', placeItems: 'center', fontFamily: DISPLAY, fontSize: 44, color: C.ink}}>{o.icon ?? '$'}</div>
+            <div><div style={{fontFamily: BODY, fontWeight: 800, fontSize: 36, color: '#fff'}}>{o.app}</div>
+              <div style={{fontFamily: BODY, fontWeight: 700, fontSize: 28, color: 'rgba(255,255,255,0.6)'}}>now</div></div>
           </div>
-          <div style={{marginTop: 22, background: 'rgba(255,255,255,0.1)', borderRadius: 26, padding: '20px 26px', fontFamily: 'Barlow', fontWeight: 700, fontSize: 40, color: '#fff'}}><Rich t={o.body} /></div>
-          {o.reply && <div style={{marginTop: 16, marginLeft: 'auto', width: 'fit-content', background: '#2f7bff', borderRadius: 26, padding: '16px 28px', fontFamily: 'Barlow', fontWeight: 800, fontSize: 40, color: '#fff', transform: `scale(${r})`, transformOrigin: 'right center'}}>{o.reply}</div>}
+          <div style={{marginTop: 22, background: 'rgba(255,255,255,0.1)', borderRadius: 26, padding: '20px 26px', fontFamily: BODY, fontWeight: 700, fontSize: 40, color: '#fff'}}><Rich t={o.body} /></div>
+          {o.reply && <div style={{marginTop: 16, marginLeft: 'auto', width: 'fit-content', background: '#2f7bff', borderRadius: 26, padding: '16px 28px', fontFamily: BODY, fontWeight: 800, fontSize: 40, color: '#fff', transform: `scale(${r})`, transformOrigin: 'right center'}}>{o.reply}</div>}
         </Card>
       </div>
     );
@@ -135,7 +135,7 @@ const O: Record<string, React.FC<{o: Ov}>> = {
     const {T, ep} = useT(); const f = useCurrentFrame(); const s = useSpr(T(o.from) - 3, 10); const lab = pop(f, T(o.from) + 6, 8);
     return (
       <div style={{position: 'absolute', left: o.x ?? 40, top: o.y ?? 700, width: o.w ?? 1000, textAlign: 'center', transform: `scale(${s}) rotate(${(1 - s) * -10}deg)`}}>
-        <div style={{fontFamily: 'Anton', fontSize: o.size ?? 400, lineHeight: 0.95, whiteSpace: 'nowrap', backgroundImage: o.fill ? `url(${src(ep, o.fill)})` : undefined, backgroundSize: '160%', backgroundPosition: '40% 40%',
+        <div style={{fontFamily: DISPLAY, fontSize: o.size ?? 400, lineHeight: 0.95, whiteSpace: 'nowrap', backgroundImage: o.fill ? `url(${src(ep, o.fill)})` : undefined, backgroundSize: '160%', backgroundPosition: '40% 40%',
           WebkitBackgroundClip: o.fill ? 'text' : undefined, color: o.fill ? 'transparent' : (o.color ?? C.gold), WebkitTextStroke: `10px ${o.stroke ?? o.color ?? C.cyan}`, filter: 'drop-shadow(0 20px 40px rgba(0,0,0,0.7))'}}>{o.text}</div>
         {o.label && <div style={{...label, fontSize: 38, color: '#fff', opacity: lab, marginTop: 6, background: 'rgba(0,0,0,0.6)', padding: '8px 0', borderRadius: 10}}>{o.label}</div>}
       </div>
@@ -144,7 +144,7 @@ const O: Record<string, React.FC<{o: Ov}>> = {
   // tag pill: {text, color, x, y}
   tag: ({o}) => {
     const {T} = useT(); const s = useSpr(T(o.from) - 2);
-    return <div style={{position: 'absolute', left: o.x ?? 48, top: o.y ?? 176, transform: `scale(${s})`, transformOrigin: 'left center', background: o.color ?? C.red, padding: '10px 24px', borderRadius: 12, fontFamily: 'Barlow', fontWeight: 800, fontSize: 40, color: o.ink ?? '#fff', letterSpacing: 3}}>{o.text}</div>;
+    return <div style={{position: 'absolute', left: o.x ?? 48, top: o.y ?? 176, transform: `scale(${s})`, transformOrigin: 'left center', background: o.color ?? C.red, padding: '10px 24px', borderRadius: 12, fontFamily: BODY, fontWeight: 800, fontSize: 40, color: o.ink ?? '#fff', letterSpacing: 3}}>{o.text}</div>;
   },
   // list card: {top, title, color, stamp, stampColor, rows:[{at, name, sub, stampAt}]}
   list: ({o}) => {
@@ -157,10 +157,10 @@ const O: Record<string, React.FC<{o: Ov}>> = {
             const on = pop(f, T(r.at) - 2, 6); const st = useSpr(r.stampAt != null ? TE(r.stampAt) : 1e6, 9);
             return (
               <div key={k} style={{display: 'flex', alignItems: 'center', gap: 22, padding: '18px 18px', marginBottom: 12, borderRadius: 22, background: `${col}${Math.round((0.05 + 0.2 * on) * 255).toString(16).padStart(2, '0')}`, border: `3px solid ${on > 0.5 ? col : 'rgba(255,255,255,0.08)'}`, opacity: 0.35 + 0.65 * on}}>
-                <div style={{width: 76, height: 76, borderRadius: 38, background: col, display: 'grid', placeItems: 'center', fontFamily: 'Anton', fontSize: r.icon ? 40 : 42, color: C.ink, flexShrink: 0}}>{r.icon ?? k + 1}</div>
+                <div style={{width: 76, height: 76, borderRadius: 38, background: col, display: 'grid', placeItems: 'center', fontFamily: DISPLAY, fontSize: r.icon ? 40 : 42, color: C.ink, flexShrink: 0}}>{r.icon ?? k + 1}</div>
                 <div style={{flex: 1}}>
-                  <div style={{fontFamily: 'Barlow', fontWeight: 800, fontSize: r.big ?? 48, color: '#fff', lineHeight: 1.05}}>{r.name}</div>
-                  {r.sub && <div style={{fontFamily: 'Barlow', fontWeight: 700, fontSize: 30, color: 'rgba(255,255,255,0.6)'}}>{r.sub}</div>}
+                  <div style={{fontFamily: BODY, fontWeight: 800, fontSize: r.big ?? 48, color: '#fff', lineHeight: 1.05}}>{r.name}</div>
+                  {r.sub && <div style={{fontFamily: BODY, fontWeight: 700, fontSize: 30, color: 'rgba(255,255,255,0.6)'}}>{r.sub}</div>}
                 </div>
                 {o.stamp && <Stamp text={r.stamp ?? o.stamp} color={o.stampColor ?? C.red} s={st} />}
               </div>
@@ -177,9 +177,9 @@ const O: Record<string, React.FC<{o: Ov}>> = {
       <div style={{position: 'absolute', left: 140, right: 140, top: o.top ?? 1020, transform: `scale(${s})`}}>
         <Card style={{padding: '28px 36px', textAlign: 'center'}}>
           <div style={label}>{o.label}</div>
-          <div style={{position: 'relative', display: 'inline-block', fontFamily: 'Anton', fontSize: o.beforeSize ?? 110, color: 'rgba(255,255,255,0.85)'}}>{o.before}
+          <div style={{position: 'relative', display: 'inline-block', fontFamily: DISPLAY, fontSize: o.beforeSize ?? 110, color: 'rgba(255,255,255,0.85)'}}>{o.before}
             <div style={{position: 'absolute', left: -10, top: '52%', height: 14, width: `${strike * 105}%`, background: C.red, transform: 'rotate(-4deg)', borderRadius: 7}} /></div>
-          <div style={{fontFamily: 'Anton', fontSize: o.afterSize ?? 150, lineHeight: 1, color: o.color ?? C.red, transform: `scale(${z})`}}>{o.after}</div>
+          <div style={{fontFamily: DISPLAY, fontSize: o.afterSize ?? 150, lineHeight: 1, color: o.color ?? C.red, transform: `scale(${z})`}}>{o.after}</div>
         </Card>
       </div>
     );
@@ -189,15 +189,15 @@ const O: Record<string, React.FC<{o: Ov}>> = {
     const {T} = useT(); const s = useSpr(T(o.from) - 4);
     const Side = ({d}: {d: any}) => { const v = useSpr(T(d.at ?? o.from)); return (
       <div style={{flex: 1, textAlign: 'center', padding: '26px 10px', borderRadius: 26, background: 'rgba(255,255,255,0.06)', border: `4px solid ${d.color}`, transform: `scale(${0.6 + 0.4 * v})`, opacity: v}}>
-        <div style={{fontFamily: 'Barlow', fontWeight: 800, fontSize: 34, color: 'rgba(255,255,255,0.75)', letterSpacing: 2}}>{d.label}</div>
-        <div style={{fontFamily: 'Anton', fontSize: d.size ?? 88, color: d.color, lineHeight: 1.1}}>{d.value}</div>
-        {d.sub && <div style={{fontFamily: 'Barlow', fontWeight: 700, fontSize: 28, color: 'rgba(255,255,255,0.6)'}}>{d.sub}</div>}
+        <div style={{fontFamily: BODY, fontWeight: 800, fontSize: 34, color: 'rgba(255,255,255,0.75)', letterSpacing: 2}}>{d.label}</div>
+        <div style={{fontFamily: DISPLAY, fontSize: d.size ?? 88, color: d.color, lineHeight: 1.1}}>{d.value}</div>
+        {d.sub && <div style={{fontFamily: BODY, fontWeight: 700, fontSize: 28, color: 'rgba(255,255,255,0.6)'}}>{d.sub}</div>}
       </div>); };
     return (
       <div style={{position: 'absolute', left: 50, right: 50, top: o.top ?? 280, transform: `translateY(${(1 - s) * -200}px)`, opacity: s}}>
         <Card style={{padding: 28}}>
           {o.title && <div style={{...label, textAlign: 'center', marginBottom: 18}}>{o.title}</div>}
-          <div style={{display: 'flex', gap: 22, alignItems: 'center'}}><Side d={o.left} /><div style={{fontFamily: 'Anton', fontSize: 50, color: '#fff'}}>{o.vs ?? 'VS'}</div><Side d={o.right} /></div>
+          <div style={{display: 'flex', gap: 22, alignItems: 'center'}}><Side d={o.left} /><div style={{fontFamily: DISPLAY, fontSize: 50, color: '#fff'}}>{o.vs ?? 'VS'}</div><Side d={o.right} /></div>
         </Card>
       </div>
     );
@@ -210,8 +210,8 @@ const O: Record<string, React.FC<{o: Ov}>> = {
     return (
       <div style={{position: 'absolute', left: 40, right: 40, top: o.top ?? 900, textAlign: 'center', transform: `scale(${s})`}}>
         <div style={{...label, fontSize: 36, color: '#fff', textShadow: '0 4px 12px #000'}}>{o.label}</div>
-        <div style={{fontFamily: 'Anton', fontSize: o.size ?? 230, lineHeight: 1, color: o.color ?? C.gold, textShadow: '0 12px 40px rgba(0,0,0,0.8)', WebkitTextStroke: '4px rgba(0,0,0,0.5)'}}>{o.prefix ?? ''}{o.comma ? Math.round(v).toLocaleString('en-US') : v.toFixed(o.decimals ?? 0)}{o.suffix ?? ''}</div>
-        {o.sub && <div style={{display: 'inline-block', marginTop: 8, opacity: sub, background: 'rgba(0,0,0,0.7)', borderRadius: 14, padding: '10px 22px', fontFamily: 'Barlow', fontWeight: 800, fontSize: 38, color: '#fff'}}><Rich t={o.sub} /></div>}
+        <div style={{fontFamily: DISPLAY, fontSize: o.size ?? 230, lineHeight: 1, color: o.color ?? C.gold, textShadow: '0 12px 40px rgba(0,0,0,0.8)', WebkitTextStroke: '4px rgba(0,0,0,0.5)'}}>{o.prefix ?? ''}{o.comma ? Math.round(v).toLocaleString('en-US') : v.toFixed(o.decimals ?? 0)}{o.suffix ?? ''}</div>
+        {o.sub && <div style={{display: 'inline-block', marginTop: 8, opacity: sub, background: 'rgba(0,0,0,0.7)', borderRadius: 14, padding: '10px 22px', fontFamily: BODY, fontWeight: 800, fontSize: 38, color: '#fff'}}><Rich t={o.sub} /></div>}
       </div>
     );
   },
@@ -223,12 +223,12 @@ const O: Record<string, React.FC<{o: Ov}>> = {
       <div style={{position: 'absolute', left: 60, right: 60, top: o.top ?? 230, transform: `translateY(${(1 - s) * -220}px)`, opacity: s}}>
         <Card style={{padding: 34}}>
           <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16}}>
-            <div><div style={label}>{o.title}</div><div style={{fontFamily: 'Anton', fontSize: o.bigSize ?? 88, color: o.color ?? C.teal, lineHeight: 1.1}}>{o.big}</div></div>
+            <div><div style={label}>{o.title}</div><div style={{fontFamily: DISPLAY, fontSize: o.bigSize ?? 88, color: o.color ?? C.teal, lineHeight: 1.1}}>{o.big}</div></div>
             {o.stamp && <Stamp text={o.stamp} color={o.color ?? C.teal} s={st} rot={8} size={40} />}
           </div>
           {o.bar && <>
             <div style={{display: 'flex', gap: 10, marginTop: 26}}>{Array.from({length: segs}).map((_, k) => <div key={k} style={{flex: 1, height: 46, borderRadius: 8, background: fill * segs > k ? (k === segs - 1 ? C.gold : (o.color ?? C.teal)) : 'rgba(255,255,255,0.12)'}} />)}</div>
-            <div style={{display: 'flex', justifyContent: 'space-between', marginTop: 12, fontFamily: 'Barlow', fontWeight: 800, fontSize: 34, color: 'rgba(255,255,255,0.7)'}}><span>{o.bar.min ?? ''}</span><span style={{color: C.gold, opacity: pop(f, T(o.bar.capAt ?? o.bar.to), 6)}}>{o.bar.cap}</span></div>
+            <div style={{display: 'flex', justifyContent: 'space-between', marginTop: 12, fontFamily: BODY, fontWeight: 800, fontSize: 34, color: 'rgba(255,255,255,0.7)'}}><span>{o.bar.min ?? ''}</span><span style={{color: C.gold, opacity: pop(f, T(o.bar.capAt ?? o.bar.to), 6)}}>{o.bar.cap}</span></div>
           </>}
         </Card>
       </div>
@@ -243,14 +243,14 @@ const O: Record<string, React.FC<{o: Ov}>> = {
         <Card style={{padding: '40px 34px'}}>
           <div style={{...label, textAlign: 'center', marginBottom: 30}}>{o.title}</div>
           <div style={{position: 'relative', height: 300}}>
-            <div style={{position: 'absolute', left: 20, top: 60, width: 220, height: 180, borderRadius: 26, background: 'rgba(255,255,255,0.08)', display: 'grid', placeItems: 'center', fontFamily: 'Barlow', fontWeight: 800, fontSize: 38, color: '#fff', textAlign: 'center', whiteSpace: 'pre-line'}}>{o.left}</div>
-            <div style={{position: 'absolute', right: 20, top: 60, width: 260, height: 180, borderRadius: 26, background: 'rgba(255,255,255,0.06)', border: `4px solid ${rc}`, display: 'grid', placeItems: 'center', fontFamily: 'Barlow', fontWeight: 800, fontSize: 38, color: rc, textAlign: 'center', whiteSpace: 'pre-line'}}>{o.right}</div>
-            <div style={{position: 'absolute', left: 250 + fly * 300, top: 90, fontFamily: 'Anton', fontSize: 70, color: C.gold, opacity: 1 - fly * 0.6}}>{o.token ?? '$'}</div>
+            <div style={{position: 'absolute', left: 20, top: 60, width: 220, height: 180, borderRadius: 26, background: 'rgba(255,255,255,0.08)', display: 'grid', placeItems: 'center', fontFamily: BODY, fontWeight: 800, fontSize: 38, color: '#fff', textAlign: 'center', whiteSpace: 'pre-line'}}>{o.left}</div>
+            <div style={{position: 'absolute', right: 20, top: 60, width: 260, height: 180, borderRadius: 26, background: 'rgba(255,255,255,0.06)', border: `4px solid ${rc}`, display: 'grid', placeItems: 'center', fontFamily: BODY, fontWeight: 800, fontSize: 38, color: rc, textAlign: 'center', whiteSpace: 'pre-line'}}>{o.right}</div>
+            <div style={{position: 'absolute', left: 250 + fly * 300, top: 90, fontFamily: DISPLAY, fontSize: 70, color: C.gold, opacity: 1 - fly * 0.6}}>{o.token ?? '$'}</div>
             <div style={{position: 'absolute', left: 250, right: 290, top: 60, height: 8, background: rc, borderRadius: 4}} />
             <div style={{position: 'absolute', left: 250, right: 290, top: 250, height: 8, background: C.red, borderRadius: 4, opacity: 0.4 + 0.6 * block}} />
-            <div style={{position: 'absolute', left: '50%', top: 196, transform: `translateX(-50%) scale(${block})`, width: 110, height: 110, borderRadius: 55, background: C.red, display: 'grid', placeItems: 'center', fontFamily: 'Anton', fontSize: 80, color: '#fff'}}>✕</div>
+            <div style={{position: 'absolute', left: '50%', top: 196, transform: `translateX(-50%) scale(${block})`, width: 110, height: 110, borderRadius: 55, background: C.red, display: 'grid', placeItems: 'center', fontFamily: DISPLAY, fontSize: 80, color: '#fff'}}>✕</div>
           </div>
-          <div style={{textAlign: 'center', fontFamily: 'Barlow', fontWeight: 800, fontSize: 40, color: C.red, opacity: block}}>{o.blockText}</div>
+          <div style={{textAlign: 'center', fontFamily: BODY, fontWeight: 800, fontSize: 40, color: C.red, opacity: block}}>{o.blockText}</div>
         </Card>
       </div>
     );
@@ -264,8 +264,8 @@ const O: Record<string, React.FC<{o: Ov}>> = {
           <div style={label}>{o.title}</div>
           {o.items.map((it: any, k: number) => { const on = pop(f, T(it.at), 6); const tick = useSpr(T(it.at) + 8, 10); return (
             <div key={k} style={{display: 'flex', alignItems: 'center', gap: 22, marginTop: 20, opacity: 0.4 + 0.6 * on}}>
-              <div style={{width: 66, height: 66, borderRadius: 14, border: `5px solid ${col}`, display: 'grid', placeItems: 'center', fontFamily: 'Anton', fontSize: 48, color: col, flexShrink: 0}}><span style={{transform: `scale(${tick})`}}>✓</span></div>
-              <div style={{fontFamily: 'Barlow', fontWeight: 800, fontSize: it.size ?? 46, color: '#fff', lineHeight: 1.05}}>{it.t}</div>
+              <div style={{width: 66, height: 66, borderRadius: 14, border: `5px solid ${col}`, display: 'grid', placeItems: 'center', fontFamily: DISPLAY, fontSize: 48, color: col, flexShrink: 0}}><span style={{transform: `scale(${tick})`}}>✓</span></div>
+              <div style={{fontFamily: BODY, fontWeight: 800, fontSize: it.size ?? 46, color: '#fff', lineHeight: 1.05}}>{it.t}</div>
             </div>); })}
         </Card>
       </div>
@@ -280,8 +280,8 @@ const O: Record<string, React.FC<{o: Ov}>> = {
       </div>
       <div style={{position: 'absolute', left: Math.max(40, Math.min(o.x - 360, 1080 - 560)), top: o.y - 140, opacity: tip, transform: `translateY(${(1 - tip) * 20}px)`}}>
         <Card style={{padding: '16px 26px', border: `3px solid ${col}`}}>
-          <div style={{fontFamily: 'Barlow', fontWeight: 700, fontSize: 26, color: 'rgba(255,255,255,0.65)', letterSpacing: 3}}>{o.sub}</div>
-          <div style={{fontFamily: 'Anton', fontSize: 54, color: col}}>{o.title}</div>
+          <div style={{fontFamily: BODY, fontWeight: 700, fontSize: 26, color: 'rgba(255,255,255,0.65)', letterSpacing: 3}}>{o.sub}</div>
+          <div style={{fontFamily: DISPLAY, fontSize: 54, color: col}}>{o.title}</div>
         </Card>
       </div>
     </>);
@@ -306,7 +306,7 @@ const O: Record<string, React.FC<{o: Ov}>> = {
       <div style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 1920}}>
         <div style={{position: 'absolute', left: o.x - o.r, top: o.y - o.r, width: o.r * 2, height: o.r * 2, borderRadius: '50%', background: 'rgba(255,46,77,0.18)', border: `6px dashed ${C.red}`, transform: `scale(${s * pulse})`}} />
         <div style={{position: 'absolute', left: o.x - 22 + k * o.r * 1.5, top: o.y - 22 - k * o.r * 0.4, width: 44, height: 44, borderRadius: 22, background: C.cyan, border: '5px solid #fff', boxShadow: `0 0 30px ${C.cyan}`}} />
-        <div style={{position: 'absolute', left: o.x - 200, top: o.y - o.r - 70, width: 400, textAlign: 'center', fontFamily: 'Barlow', fontWeight: 800, fontSize: 34, letterSpacing: 4, color: C.red, opacity: s}}>{o.label ?? 'SEARCH ZONE'}</div>
+        <div style={{position: 'absolute', left: o.x - 200, top: o.y - o.r - 70, width: 400, textAlign: 'center', fontFamily: BODY, fontWeight: 800, fontSize: 34, letterSpacing: 4, color: C.red, opacity: s}}>{o.label ?? 'SEARCH ZONE'}</div>
       </div>
     );
   },
@@ -321,7 +321,7 @@ const O: Record<string, React.FC<{o: Ov}>> = {
             {o.items.map((it: any, k: number) => { const on = useSpr(T(it.at)); const sw = it.swapAt != null ? useSpr(T(it.swapAt), 10) : 0; return (
               <div key={k} style={{flex: 1, textAlign: 'center', padding: '20px 8px', borderRadius: 24, background: sw > 0.5 ? 'rgba(20,214,160,0.18)' : 'rgba(255,46,77,0.16)', border: `4px solid ${sw > 0.5 ? C.teal : C.red}`, transform: `scale(${0.5 + 0.5 * on})`, opacity: on}}>
                 <div style={{fontSize: 84, lineHeight: 1.1}}>{sw > 0.5 ? it.swapIcon ?? '✅' : it.icon}</div>
-                <div style={{fontFamily: 'Barlow', fontWeight: 800, fontSize: 36, color: '#fff'}}>{sw > 0.5 ? it.swap : it.label}</div>
+                <div style={{fontFamily: BODY, fontWeight: 800, fontSize: 36, color: '#fff'}}>{sw > 0.5 ? it.swap : it.label}</div>
               </div>); })}
           </div>
         </Card>
@@ -335,10 +335,10 @@ const O: Record<string, React.FC<{o: Ov}>> = {
     return (
       <div style={{position: 'absolute', left: o.x ?? 300, top: o.y ?? 900, display: 'flex', alignItems: 'center', gap: 22, transform: `scale(${s})`}}>
         <div style={{width: 150, height: 150, borderRadius: 75, background: '#151826', border: '6px solid rgba(255,255,255,0.85)', display: 'grid', placeItems: 'center', transform: `scale(${press})`, boxShadow: `0 0 50px ${o.color ?? C.cyan}`}}>
-          <span style={{fontFamily: 'Barlow', fontWeight: 800, fontSize: 70, color: o.color ?? C.cyan}}>{o.glyph}</span></div>
+          <span style={{fontFamily: BODY, fontWeight: 800, fontSize: 70, color: o.color ?? C.cyan}}>{o.glyph}</span></div>
         <Card style={{padding: '18px 26px'}}>
-          <div style={{fontFamily: 'Barlow', fontWeight: 800, fontSize: 30, color: 'rgba(255,255,255,0.65)', letterSpacing: 3}}>{o.hold ? 'HOLD' : 'TAP'} {o.alt ? `· XBOX ${o.alt}` : ''}</div>
-          <div style={{fontFamily: 'Anton', fontSize: 58, color: '#fff'}}>{o.action}</div>
+          <div style={{fontFamily: BODY, fontWeight: 800, fontSize: 30, color: 'rgba(255,255,255,0.65)', letterSpacing: 3}}>{o.hold ? 'HOLD' : 'TAP'} {o.alt ? `· XBOX ${o.alt}` : ''}</div>
+          <div style={{fontFamily: DISPLAY, fontSize: 58, color: '#fff'}}>{o.action}</div>
         </Card>
       </div>
     );
@@ -351,13 +351,13 @@ const O: Record<string, React.FC<{o: Ov}>> = {
       {o.note && <div style={{position: 'absolute', left: 70, right: 70, top: o.noteTop ?? 1040, transform: `translateX(${(1 - n) * 1100}px)`}}>
         <Card style={{padding: 26, display: 'flex', alignItems: 'center', gap: 22}}>
           <div style={{width: 76, height: 76, borderRadius: 20, background: C.mag, display: 'grid', placeItems: 'center', fontSize: 42, flexShrink: 0}}>{o.noteIcon ?? '🔖'}</div>
-          <div><div style={{fontFamily: 'Barlow', fontWeight: 800, fontSize: 28, color: 'rgba(255,255,255,0.6)', letterSpacing: 3}}>{o.noteLabel ?? 'REMINDER'}</div>
-            <div style={{fontFamily: 'Barlow', fontWeight: 800, fontSize: 42, color: '#fff'}}>{o.note}</div></div>
+          <div><div style={{fontFamily: BODY, fontWeight: 800, fontSize: 28, color: 'rgba(255,255,255,0.6)', letterSpacing: 3}}>{o.noteLabel ?? 'REMINDER'}</div>
+            <div style={{fontFamily: BODY, fontWeight: 800, fontSize: 42, color: '#fff'}}>{o.note}</div></div>
         </Card></div>}
       <div style={{position: 'absolute', left: 0, right: 0, top: 1500, display: 'flex', justifyContent: 'center'}}>
-        <div style={{transform: `scale(${q})`, background: '#fff', color: C.ink, borderRadius: 40, padding: '16px 30px', fontFamily: 'Barlow', fontWeight: 800, fontSize: 40}}>💬 {o.question}</div></div>
+        <div style={{transform: `scale(${q})`, background: '#fff', color: C.ink, borderRadius: 40, padding: '16px 30px', fontFamily: BODY, fontWeight: 800, fontSize: 40}}>💬 {o.question}</div></div>
       <div style={{position: 'absolute', left: 0, right: 0, top: 1600, display: 'flex', justifyContent: 'center'}}>
-        <div style={{transform: `scale(${fo * pulse})`, background: C.cyan, color: C.ink, borderRadius: 40, padding: '14px 34px', fontFamily: 'Barlow', fontWeight: 800, fontSize: 40}}>{o.follow ?? 'FOLLOW · A GTA 6 TIP EVERY DAY'}</div></div>
+        <div style={{transform: `scale(${fo * pulse})`, background: C.cyan, color: C.ink, borderRadius: 40, padding: '14px 34px', fontFamily: BODY, fontWeight: 800, fontSize: 40}}>{o.follow ?? 'FOLLOW · A GTA 6 TIP EVERY DAY'}</div></div>
     </>);
   },
 };
@@ -374,7 +374,6 @@ export const Short: React.FC<{ep: Ep}> = ({ep}) => {
   return (
     <Ctx.Provider value={{T, TE, ep}}>
       <AbsoluteFill style={{background: '#000'}}>
-        <style>{FONT}</style>
         <Plate s={ep.shots[idx]} start={start} end={stop} ep={ep} />
         {ep.overlays.map((o, k) => {
           const a = T(o.from) - 6; const b = o.to != null ? T(o.to) - 2 : end;
@@ -391,10 +390,9 @@ export const Short: React.FC<{ep: Ep}> = ({ep}) => {
 
 export const CoverFrame: React.FC<{ep: Ep; plate: string; lines: [string, string?][]; top?: number; pos?: string}> = ({ep, plate, lines, top = 1000, pos}) => (
   <AbsoluteFill style={{background: '#000'}}>
-    <style>{FONT}</style>
     <Img src={src(ep, `${plate}.png`)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: pos, transform: 'scale(1.06)'}} />
     <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0) 42%, rgba(0,0,0,0.85) 80%)'}} />
-    <div style={{position: 'absolute', left: 40, right: 40, top, textAlign: 'center', fontFamily: 'Anton', fontSize: 140, lineHeight: 1.0, color: '#fff', textShadow: '0 8px 0 #000'}}>
+    <div style={{position: 'absolute', left: 40, right: 40, top, textAlign: 'center', fontFamily: DISPLAY, fontSize: 140, lineHeight: 1.0, color: '#fff', textShadow: '0 8px 0 #000'}}>
       {lines.map(([t, col], i) => <div key={i}>{col ? <span style={{background: col, color: col === C.red ? '#fff' : C.ink, padding: '0 22px', borderRadius: 14, display: 'inline-block', lineHeight: 1.05, margin: '12px 0'}}>{t}</span> : t}</div>)}
     </div>
   </AbsoluteFill>
