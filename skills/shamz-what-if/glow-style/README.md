@@ -38,7 +38,7 @@ this needs to be the standard"). The first version, with line-art rooms drawn in
   and black cloud, golden locs, and red eyes with three dots round the pupil (`<Fig shamz />`). Never change these.
 - **Data.** Huge glowing monospace numbers (yellow) with a spaced citation line ("AUTHOR ET AL. (YEAR) · JOURNAL");
   crowds of figures for a study's sample, lit by group; bars that fill; a pill tag in the corner ("TONIGHT").
-- **Captions.** 1 to 3 words at a time, bottom centre, Inter Extra Bold; upcoming words dimmed and lighting up as
+- **Captions.** 1 to 3 words at a time, bottom centre, extra-bold system sans stack; upcoming words dimmed and lighting up as
   spoken; key words yellow (numbers, the point) or red (danger, the negative).
 - **Camera.** Always moving: slow push-ins, pull-backs to reveal a crowd, drifts; close-ups for reactions.
 - **Pace.** About **30 cuts a minute in the first minute** (44 in the first 15 s), then about 18; median shot 2.5 s;
@@ -67,8 +67,8 @@ row, the same framing again and again, shots that could belong to any episode).
 ## Make a video
 
 Work in a new folder (copy `example/`), link `node_modules` to the skill studio's and copy its `package.json`
-(`ln -s <skill>/studio/node_modules node_modules; cp <skill>/studio/package.json .`). Fonts (Inter, JetBrains Mono,
-both OFL) are in `example/public/fonts/`; the render browser may not reach Google Fonts.
+(`ln -s <skill>/studio/node_modules node_modules; cp <skill>/studio/package.json .`). Fonts are $shamz system
+font stacks (sans and monospace): no bundled fonts and nothing fetched at render time, so renders work offline.
 
 1. **Script** (`script.md`): one `## ` heading, then one or two short sentences per line; `[SRC]` lines.
 2. **Backgrounds**: write `plates.json` (`{"bedroom": "<scenery only>", ...}`), then

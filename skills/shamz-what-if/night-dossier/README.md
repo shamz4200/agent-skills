@@ -94,8 +94,8 @@ shot list like `tools/timeline.full-episode.example.ts` with `tools/Root.full-ep
 `tools/mix.py` -> `bash tools/render.sh <total frames> 1800` (chunked, resumable) -> mux with
 `-af "volume=<gain>dB,alimiter=limit=0.8:level=disabled"` to about -14 LUFS. Keep audio in `audio/`, not `public/`.
 
-Traps that cost time: the render browser may not reach Google Fonts (the fonts ship in `example/public/fonts`,
-loaded with `@remotion/fonts`); keep `.cache/` and `node_modules` out of git (the webpack cache is over 100 MB);
+Traps that cost time: fonts are $shamz system font stacks, so no font files ship and nothing is fetched at
+render time; keep `.cache/` and `node_modules` out of git (the webpack cache is over 100 MB);
 whisper can mis-time a stretch with spoken numbers, which is why `retime.py` times each sentence on its own.
 
 ## Master prompt (paste this to another agent)

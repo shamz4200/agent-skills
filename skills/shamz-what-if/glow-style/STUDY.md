@@ -40,7 +40,7 @@ first called "Glow style"). Painted detailed backgrounds are the standard.
 
 ## Captions
 
-Bottom-centre, **1 to 3 words at a time**, bold rounded sans (Inter Extra Bold), white with a dark shadow. The
+Bottom-centre, **1 to 3 words at a time**, bold rounded sans (extra-bold system sans stack), white with a dark shadow. The
 phrase appears whole, with the words not yet spoken dimmed; they light up as they are said. **Key words are
 coloured**: yellow for numbers, names and the point, red for danger/negative words. A huge red or yellow glowing word
 sometimes takes over the frame ("NOT", "CAN'T", "WORSE", "UNASKED").

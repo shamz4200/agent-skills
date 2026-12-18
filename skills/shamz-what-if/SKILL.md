@@ -50,9 +50,10 @@ Needs Node 18+, ffmpeg and ffprobe on the PATH, Python 3.9+ with `numpy` and `Pi
 cp -r <skill>/studio ./what-if-studio && cd what-if-studio && npm install
 ```
 
-Everything below runs from that studio folder; `<skill>` is this skill's folder. To work offline or in your own
-brand face, put a display font in `public/fonts/` and set `titleFont` in `src/studio.config.ts` (the default title
-face, Bricolage Grotesque, and the UI faces load from Google Fonts at render time). To update an existing studio to
+Everything below runs from that studio folder; `<skill>` is this skill's folder. The default title, UI and hand
+faces are $shamz system font stacks: no bundled or third-party fonts, nothing fetched at render time, so renders
+work offline. For your own brand face, put a display font in `public/fonts/` and set `titleFont` in
+`src/studio.config.ts`. To update an existing studio to
 a newer engine, copy `<skill>/studio/src/engine` over its `src/engine`.
 
 ## The pipeline

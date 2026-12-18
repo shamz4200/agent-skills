@@ -80,7 +80,8 @@ shot or a character.
   `t + 3`, not `t - 1`).
 - **plan.py lists only audio that exists:** a missing `staticFile` fails the render.
 - **Cue words can't contain a hyphen or a plus:** cue the next word, or use `s:` / `f:`.
-- **Google Fonts need a connection** at render time. Set a local title face in `studio.config.ts` to work offline.
+- **Fonts need no connection:** the defaults are $shamz system font stacks, nothing fetched at render time. A
+  local title face set in `studio.config.ts` also loads offline from `public/`.
 - **Windows:** `master.py` calls `npx.cmd`; Remotion downloads its own headless Chrome on the first render (about
   110 MB, once).
 - **ElevenLabs costs:** the voice's exact cost is in the history; sound clips only move the account counter, which
